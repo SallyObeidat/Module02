@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moving Home Planner</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #245b75;
+        }
+
+        h2 {
+            color: #245b75;
+        }
+
+        .countdown {
+            background: #e6f4f5;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        #timer {
+            font-size: 25px;
+            font-weight: bold;
+            color: #167b83;
+        }
+
+        .task-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #247b85;
+            color: white;
+            font-size: 15px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f4f6f8;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        li span {
+            flex: 1;
+        }
+
+        li.completed span {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        li input {
+            flex: none;
+            width: 18px;
+            height: 18px;
+        }
+
+        .delete {
+            background: #d9534f;
+            padding: 8px 12px;
+        }
+
+        .progress-container {
+            background: #ddd;
+            height: 18px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        #progress {
+            height: 100%;
+            width: 0%;
+            background: #31a58b;
+            transition: width 0.3s;
+        }
+
+        #progressText {
+            font-weight: bold;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 18px;
+                margin: 10px auto;
+            }
+
+            .task-input {
+                flex-direction: column;
+            }
+
+            #timer {
+                font-size: 19px;
+            }
+
+            li {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Moving Home Planner 🏠</h1>
+    <p style="text-align:center;">
+        Organize your tasks and prepare for your new home!
+    </p>
+
+    <div class="countdown">
+        <h2>Moving Day Countdown</h2>
+        <p>January 15, 2027 - 8:00 AM</p>
+        <div id="timer">Calculating...</div>
+    </div>
+
+    <h2>My Moving Tasks</h2>
+
+    <div class="task-input">
+        <input type="text" id="taskInput"
+               placeholder="Enter a new task...">
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <h2>My Progress</h2>
+
+    <div class="progress-container">
+        <div id="progress"></div>
+    </div>
+
+    <p id="progressText">0% completed</p>
+
+</div>
+
+<script>
+
+    let tasks = JSON.parse(localStorage.getItem("movingTasks")) || [];
+
+    function saveTasks() {
+        localStorage.setItem("movingTasks", JSON.stringify(tasks));
+    }
+
+    function addTask() {
+        const input = document.getElementById("taskInput");
+        const taskName = input.value.trim();
+
+        if (taskName === "") {
+            alert("Please enter a task!");
+            return;
+        }
+
+        tasks.push({
+            name: taskName,
+            completed: false
+        });
+
+        input.value = "";
+
+        saveTasks();
+        displayTasks();
+    }
+
+    function toggleTask(index) {
+        tasks[index].completed = !tasks[index].completed;
+
+        saveTasks();
+        displayTasks();
+    }
+
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+
+        saveTasks();
+        displayTasks();
+    }
+
+    function displayTasks() {
+        const list = document.getElementById("taskList");
+
+        list.innerHTML = "";
+
+        tasks.forEach((task, index) => {
+
+            const li = document.createElement("li");
+
+            if (task.completed) {
+                li.classList.add("completed");
+            }
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = task.completed;
+            checkbox.addEventListener("change", () => toggleTask(index));
+
+            const span = document.createElement("span");
+            span.textContent = task.name;
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete";
+            deleteButton.addEventListener("click", () => deleteTask(index));
+
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(deleteButton);
+
+            list.appendChild(li);
+        });
+
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const total = tasks.length;
+
+        const completed = tasks.filter(
+            task => task.completed
+        ).length;
+
+        const percentage = total === 0
+            ? 0
+            : Math.round((completed / total) * 100);
+
+        document.getElementById("progress").style.width =
+            percentage + "%";
+
+        document.getElementById("progressText").textContent =
+            percentage + "% completed (" + completed +
+            " of " + total + " tasks)";
+    }
+
+    function updateCountdown() {
+        const movingDate = new Date(2027, 0, 15, 8, 0, 0);
+        const now = new Date();
+
+        const difference = movingDate - now;
+
+        const timer = document.getElementById("timer");
+
+        if (difference <= 0) {
+            timer.textContent = "Moving day has arrived!";
+            return;
+        }
+
+        const days = Math.floor(
+            difference / (1000 * 60 * 60 * 24)
+        );
+
+        const hours = Math.floor(
+            (difference / (1000 * 60 * 60)) % 24
+        );
+
+        const minutes = Math.floor(
+            (difference / (1000 * 60)) % 60
+        );
+
+        const seconds = Math.floor(
+            (difference / 1000) % 60
+        );
+
+        timer.textContent =
+            days + " Days " +
+            hours + " Hours " +
+            minutes + " Minutes " +
+            seconds + " Seconds";
+    }
+
+    document.getElementById("taskInput").addEventListener(
+        "keydown",
+        function(event) {
+            if (event.key === "Enter") {
+                addTask();
+            }
+        }
+    );
+
+    displayTasks();
+
+    updateCountdown();
+
+    setInterval(updateCountdown, 1000);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+ITEM 1: Cozy Study Desk
+- Description: A simple wooden study desk in good condition, with enough space for books and a laptop.
+- Price: 35 JOD
+
+ITEM 2: Wireless Headphones
+- Description: Comfortable wireless headphones in good working condition, with clear sound and a rechargeable battery.
+- Price: 15 JOD
+
+ITEM 3: Classic Backpack
+- Description: A practical backpack with several compartments, suitable for school or everyday use. Gently used.
+- Price: 10 JOD
